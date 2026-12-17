@@ -1,0 +1,23 @@
+@'
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "harvestiq"
+version = "0.1.0"
+description = "HarvestIQ Phase 1: Data Foundation and Market Analytics"
+requires-python = ">=3.11"
+dependencies = [
+  "duckdb",
+  "polars",
+  "pandera[polars]",
+  "pyarrow",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+'@ | Set-Content pyproject.toml
