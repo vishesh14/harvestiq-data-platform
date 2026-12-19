@@ -9,18 +9,22 @@
 
 ## Requirement status summary
 
-The following table summarises how the current design addresses the client's requirements. “Included” means the rule or method is documented in this design; it does not mean that the underlying transaction data has already been processed or reconciled.
-
 | Client requirement | Current document status |
 |---|---|
-| Wheat bag = 50 kg | Included |
-| HD-3086 and PBW-826 = Common wheat | Included |
-| Yes deductions = 2.5% | Included |
-| Missing due date → sale date and lifting delay flag | Included |
-| Row-by-row accounting | Method documented; actual reconciliation pending |
-| Checks and risks | Included |
-| Official MSP notification details | Incomplete — official notification name, date, number and URL must be verified and added for every MSP figure |
-| Exact Khanna public market data source | Incomplete — exact website/data endpoint, URL, available fields, update frequency and selected price field must be confirmed |
+| Wheat bag = 50 kg | Included — one wheat bag is treated as 50 kg. |
+| HD-3086 and PBW-826 = Common wheat | Included — both varieties are grouped as `Common wheat`, with original values retained. |
+| Yes deductions = 2.5% | Included — a 2.5% deduction is applied when the normalised flag is `yes`. |
+| Missing due date → sale date and lifting delay flag | Included — sale date is used as the reference date and the row is flagged `lifting delay`. |
+| Row-by-row accounting | Method documented; actual reconciliation pending receipt and processing of the 12 monthly files. |
+| Checks and risks | Included. |
+| Official MSP notification details | No MSP figures are currently included or used. Any future MSP figure must have a verified official notification name, date, number and URL before use. |
+| Exact Khanna public market data source | Not yet decided. No Khanna price will be used until the exact public source and price field are agreed. |
+
+**Client summary (one line each):**
+- Wheat bag: 50 kg per bag.
+- Wheat grouping: HD-3086 and PBW-826 are grouped as `Common wheat`.
+- Deduction: rows with a `yes` deduction flag receive a 2.5% deduction.
+- Lifting delay: when the agency payment due date is missing, use the sale date as the reference date and flag the row as `lifting delay`.
 
 
 ## 1. Purpose and scope
@@ -55,12 +59,12 @@ Exact source columns and final data types must be confirmed against the 12 month
 ## 4. Public market and MSP data sources
 
 ### 4.1 Khanna mandi market prices
-Use the public Khanna mandi price source agreed for this project. Store the source name, URL, observation date, retrieval date, price type (minimum/maximum/modal or actual, as provided), variety/grade and unit for each imported observation.
+**Source status: not yet decided.** The exact public Khanna mandi website/data endpoint has not yet been identified and agreed for this project. Until the source is confirmed, no Khanna mandi price will be imported or used in the profitability comparison. In the meantime, the design will retain the required source metadata fields so that any subsequently approved data can be traced: source name, URL, observation date, retrieval date, price type (minimum/maximum/modal or actual, as provided), variety/grade and unit.
 
-**Source details to complete before approval:** exact public website/data endpoint, URL, fields available, update frequency and the price field selected for the comparison. Do not substitute an unverified price or silently treat minimum, maximum and modal prices as interchangeable.
+Before using Khanna prices, confirm the exact public website/data endpoint, URL, fields available, update frequency and the price field selected for the comparison with the client. Do not substitute an unverified price or silently treat minimum, maximum and modal prices as interchangeable.
 
 ### 4.2 Government MSP
-Use the official Government of India MSP notification for each agricultural year and eligible crop/category used in the analysis. For every MSP figure, record all of the following:
+**MSP figure status: no MSP figures are currently included or used in this design or comparison.** No MSP rate may be added to the analysis unless its official Government of India notification has first been verified. For each future MSP figure used, record all of the following:
 - official notification title/name;
 - notification date;
 - notification number;
@@ -68,11 +72,11 @@ Use the official Government of India MSP notification for each agricultural year
 - rate and unit; and
 - official government URL or document reference.
 
-**Verification required:** the source files/design supplied so far do not identify the actual MSP figures or their official notification references. Do not publish a bare MSP number or invent a notification number. Populate this register from the relevant official notification before using the figure.
+**Current treatment:** because the applicable agricultural year/category and official notification references have not yet been verified, the MSP register remains blank and no unreferenced MSP figure will be shown, calculated or compared. Populate this register from the relevant official notification before using any MSP figure.
 
 | Agricultural year | Crop/category | MSP rate and unit | Official notification name | Date | Notification number | Official URL |
 |---|---|---:|---|---|---|---|
-| To verify | To verify | To verify | To verify | To verify | To verify | To verify |
+| No MSP figure currently used | — | — | — | — | — | — |
 
 ## 5. Client-specified processing rules
 
@@ -167,7 +171,8 @@ Assumptions / decisions requiring confirmation:
 |---|---|---|
 | Deduction base | Apply 2.5% to the applicable sale amount field. | Exact source column must be identified in the monthly files. |
 | Lifting-delay duration | Calculate elapsed days from sale date only where a relevant lifting/payment event date exists; otherwise flag without inventing a duration. | Confirm which event date represents completion of lifting/payment, if present. |
-| Khanna price basis | Retain the source's minimum/maximum/modal or actual price type; do not choose one until confirmed. | The design notes do not specify the selected price basis. |
+| Khanna public market source and price basis | Source not yet decided. No Khanna price will be used until the exact public source, URL, available fields, update frequency and price basis are agreed. | The exact source and suitable price field have not yet been confirmed. |
+| MSP use | No MSP figure is included or used until the applicable official notification is verified and its title, date and number are recorded. | The applicable agricultural year/category and official notification references have not yet been confirmed. |
 | Duplicate handling | Flag and review; do not automatically delete. | A reliable duplicate key and disposition rule must be agreed from source fields. |
 | Cost scope | Include only agreed production and selling expenses available in the books. | Confirm which expense categories belong in the comparison. |
 | MSP applicability | Use only the official notification for the matching year and eligible category. | Actual year/category and notification references remain to be verified. |
