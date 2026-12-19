@@ -181,6 +181,6 @@ Do not expand beyond the approved first slice until the client gives written app
 ## 12. Client approval record
 
 - **Sent to client:** Pending.
-- **Send date:** Record the actual date sent.
+- **Send date:** 19 December 2026
 - **Approval received:** Pending.
 - **Written approval / conditions:** Record the client's response and any conditions here.
