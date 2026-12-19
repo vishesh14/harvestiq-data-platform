@@ -7,6 +7,22 @@
 
 > **Approval control:** This document is for review. Do not build beyond the first data slice until the client has approved this design in writing.
 
+## Requirement status summary
+
+The following table summarises how the current design addresses the client's requirements. “Included” means the rule or method is documented in this design; it does not mean that the underlying transaction data has already been processed or reconciled.
+
+| Client requirement | Current document status |
+|---|---|
+| Wheat bag = 50 kg | Included |
+| HD-3086 and PBW-826 = Common wheat | Included |
+| Yes deductions = 2.5% | Included |
+| Missing due date → sale date and lifting delay flag | Included |
+| Row-by-row accounting | Method documented; actual reconciliation pending |
+| Checks and risks | Included |
+| Official MSP notification details | Incomplete — official notification name, date, number and URL must be verified and added for every MSP figure |
+| Exact Khanna public market data source | Incomplete — exact website/data endpoint, URL, available fields, update frequency and selected price field must be confirmed |
+
+
 ## 1. Purpose and scope
 
 Compare the financial outcome of selling Basmati in the open market using Khanna mandi market-price data with the applicable government MSP option, using the client's 12 monthly transaction/book files.
