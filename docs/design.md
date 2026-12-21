@@ -287,6 +287,52 @@ All clean tables are built from version-controlled SQL. Each measure is defined 
 
 The exact transaction-type mapping for “paid” versus “received” and the market price statistic (modal, minimum, maximum or another approved measure) must be confirmed before final measures are published.
 
+## 9.1 Farmer's Own Lot Calculation — January Release
+
+The proposed January release will include a farmer-level
+lot calculation after moisture adjustment.
+
+### Required fields
+
+| Field | Description |
+|---|---|
+| Farmer Code | Unique farmer reference |
+| Crop Variety | Pusa 1121 |
+| Gross Lot Quantity | Original quantity in quintals |
+| Measured Moisture | Recorded moisture percentage |
+| Moisture Deduction | Deduction calculated using the client-approved rule |
+| Net Lot Quantity | Quantity after moisture deduction |
+| Market Price | Verified Khanna Pusa 1121 modal price |
+| Estimated Lot Value | Net quantity multiplied by applicable price |
+
+### Calculation
+
+Net Lot Quantity = Gross Lot Quantity - Moisture Deduction
+
+Estimated Lot Value = Net Lot Quantity × Verified Market Price
+
+The moisture deduction percentage, thresholds and calculation
+method must be confirmed by Ankit before implementation.
+
+If the exact Pusa 1121 market price is unavailable for a date,
+the estimated lot value will display "Not available".
+The system must not use another variety's price.
+
+### Validation
+
+- Validate moisture percentage and quantity.
+- Verify the deduction calculation.
+- Verify the net quantity.
+- Verify the market price and its reporting date.
+- Test missing-price scenarios.
+- Retain calculation traceability.
+
+### Scope
+
+This is a proposed addition to the January change request.
+It is not part of the previously approved first slice.
+Implementation requires written client approval.
+
 ## 10. Decision log — four open decisions and named owners
 
 | Open decision | Current treatment | Named owner(s) | Next action |
@@ -362,6 +408,28 @@ The raw monthly transaction files and any personal data remain outside public re
 
 **Approval gate:** Ankit has approved the design for the first slice only. Work must remain within that approved first-slice scope. Do not start full-archive ingestion, market-price integration, cost/profitability work, dashboard/report release or any other work beyond the first slice until Ankit confirms the next step in writing. The four open decisions in section 10 remain assigned to their named owners; affected measures stay blocked until the required confirmations are received.
 
+### January Change Request — Proposed Effort
+
+| Activity | Estimated effort |
+|---|---:|
+| Agmarknet record verification | 0.5 day |
+| Decision log and source documentation | 0.5 day |
+| Farmer lot calculation implementation | 1 day |
+| Testing and validation | 1 day |
+| Total | 3 working days |
+
+Target delivery: 5 January 2027.
+
+Assumptions:
+- Client confirms the moisture deduction formula.
+- Required source records are accessible.
+- Client approves the proposed change request.
+- Delivery date is subject to receiving the required confirmations
+  and access by 23 December 2026.
+
+The January change request does not authorize the deferred
+profitability, cost-category or forecasting work.
+
 ---
 
 **Prepared by:** Bathina Venkata Sailaja  
@@ -369,17 +437,18 @@ The raw monthly transaction files and any personal data remain outside public re
 **Client:** Bansal and Sons Commission Agents
 
 
-## Decision Log
+### Decision 1: Pusa 1121 Market Price
 
-### Decision 1: Confirmation of Basmati Variety
-
-- **Date:** 21 December 2026
-- **Client:** Ankit
-- **Client confirmation:** Pusa 1121 is the basmati variety traded at Bansal and Sons Commission Agents.
-- **Required market price:** Khanna Agmarknet price for Pusa 1121.
-- **Preferred data source:** Official Government of India Agmarknet.
-- **Verification status:** Pending verification of an exact Pusa 1121 record for Khanna APMC.
-- **Previous reference:** 1121 Grade Range-1 is not to be treated as the actual Pusa 1121 price.
-- **Action:** Verify whether an exact Pusa 1121 record exists. If unavailable, identify the nearest available record and explain why it is not an exact match.
-- **Release condition:** Do not publish a substitute price as the Khanna Pusa 1121 price without client approval.
-- **Responsible:** Bathina Venkata Sailaja, Team 8.
+- Date: 21 December 2026
+- Client confirmation: Pusa 1121 is the basmati variety traded by Bansal and Sons.
+- Required market: Khanna APMC, Punjab.
+- Required source: Official Agmarknet.
+- Required price: Pusa 1121 modal price in ₹/quintal.
+- Verification status: Pending retrieval and validation of the official market record.
+- Previous reference: 1121 Grade Range-1 is not an exact substitute for Pusa 1121.
+- Reporting rule: The sheet price must represent Pusa 1121.
+- Missing-price rule: If no exact Pusa 1121 price is reported for a date, display "Price not reported".
+- No substitution: A different variety must never be displayed as the Pusa 1121 price.
+- Reference rule: A nearest available record may be shown separately, clearly labelled with its actual variety, market, date and price.
+- Responsible: Bathina Venkata Sailaja.
+- Release condition: Verify the actual record and document the result before publishing the price.
