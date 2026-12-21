@@ -1,220 +1,512 @@
-# Basmati vs Government MSP — Design Notes
+# Basmati vs Government MSP --- Design Notes
 
-**Client:** Ankit Bansal, Bansal and Sons Commission Agents  
-**Status:** Revised draft — pending client approval  
-**Document version:** 0.2  
-**Prepared:** 19 December 2026
+**Client:** Ankit Bansal, Bansal and Sons Commission Agents\
+**Prepared by:** Bathina Venkata Sailaja, Team 8\
+**Document version:** 0.3\
+**Updated:** 21 December 2026\
+**Status:** Revised draft --- deduction-base column and source-row
+reconciliation remain blocked pending inspection of the 12 monthly
+transaction files.
 
-> **Approval control:** This document is for review. Do not build beyond the first data slice until the client has approved this design in writing.
+> **Approval and build control:** The client has approved the design
+> direction for the first slice subject to the outstanding confirmation
+> below. Do not begin work beyond the first data slice until Ankit
+> Bansal confirms the next step in writing. Do not apply the 2.5%
+> deduction until the exact source column is identified and confirmed.
 
-## Requirement status summary
+## 1. Requirement status summary
 
-| Client requirement | Current document status |
-|---|---|
-| Wheat bag = 50 kg | Included — one wheat bag is treated as 50 kg. |
-| HD-3086 and PBW-826 = Common wheat | Included — both varieties are grouped as `Common wheat`, with original values retained. |
-| Yes deductions = 2.5% | Included — a 2.5% deduction is applied when the normalised flag is `yes`. |
-| Missing due date → sale date and lifting delay flag | Included — sale date is used as the reference date and the row is flagged `lifting delay`. |
-| Row-by-row accounting | Method documented; actual loaded/corrected/set-aside counts are pending inspection and processing of the 12 monthly files. |
-| Checks and risks | Included. |
-| Official MSP notification details | No MSP figures are currently included or used. Any future MSP figure must have a verified official notification name, date, number and URL before use. |
-| Exact Khanna public market data source | Not yet decided. No Khanna price will be used until the exact public source and price field are agreed. |
+  -----------------------------------------------------------------------
+  Client requirement                  Design treatment / status
+  ----------------------------------- -----------------------------------
+  Wheat bag = 50 kg                   Confirmed. One wheat bag is treated
+                                      as 50 kg.
 
-**Client summary (one line each):**
-- Wheat bag: 50 kg per bag.
-- Wheat grouping: HD-3086 and PBW-826 are grouped as `Common wheat`.
-- Deduction: rows with a `yes` deduction flag receive a 2.5% deduction.
-- Lifting delay: when the agency payment due date is missing, use the sale date as the reference date and flag the row as `lifting delay`.
+  HD-3086 and PBW-826 = Common wheat  Confirmed. Both are reported as
+                                      `Common wheat`; original variety
+                                      values are retained.
 
+  `yes` deductions = 2.5%             Confirmed. Apply 2.5% only to the
+                                      confirmed sale-amount column when
+                                      the normalised deduction flag is
+                                      `yes`. The exact column name is not
+                                      yet known.
 
-## 1. Purpose and scope
+  Missing agency payment due date     Use the sale date as the reference
+                                      date and flag the row
+                                      `lifting delay`. Do not invent a
+                                      duration if no relevant event date
+                                      exists.
 
-Compare the financial outcome of selling Basmati in the open market using Khanna mandi market-price data with the applicable government MSP option, using the client's 12 monthly transaction/book files.
+  Row-by-row accounting               Every source row must be registered
+                                      and assigned exactly one final
+                                      status. Actual counts and
+                                      reconciliation difference remain
+                                      pending inspection of the 12
+                                      monthly files.
 
-The comparison must use comparable periods, quantities, units, crop categories and eligible procurement categories. Do not treat Basmati and another paddy category as the same product. Confirm procurement eligibility before presenting MSP as an available option.
+  Checks and risks                    Defined in Sections 8 and 9.
 
-## 2. Data flow
+  Official MSP notification details   No MSP figures are currently
+                                      included or used. Any future figure
+                                      requires a verified official
+                                      notification title, date, number
+                                      and government URL.
 
-1. Preserve each of the 12 monthly source files unchanged and assign a source-file identifier.
-2. Load every source row into a staging table, retaining the source filename and original row number.
-3. Standardise column names, dates, numeric formats and units in a documented transformation step.
-4. Apply only the agreed corrections listed in Section 5. Retain the original value, corrected value and correction reason.
-5. Validate and classify every source row using the row-accounting statuses in Section 6.
-6. Load the validated records and public reference data into the output tables.
-7. Calculate comparable revenue, costs and net returns, then run the checks in Section 8.
-8. Record unresolved issues and assumptions in the decision log (Section 10).
+  Khanna mandi public market data     Exact source and price basis are
+                                      not yet decided. Until approved,
+                                      display a blank/null price with the
+                                      pending-source note in Section 4.1.
+  -----------------------------------------------------------------------
 
-## 3. Tables and how they are built
+### Client rules confirmed
 
-| Table | How it is built | Key fields |
-|---|---|---|
-| `source_row_register` | One register entry for every row in every monthly file, created during ingestion before cleaning. | `source_file`, `source_row_number`, `load_status`, `reason`, `correction_applied`, `loaded_transaction_id` |
-| `annual_transactions` | Union of the 12 monthly files after standardisation and approved corrections. Preserve a link to the source row. | `transaction_id`, `source_file`, `source_row_number`, transaction/sale date, crop/variety, quantity, unit, income, expense, deduction flag, agency due date, lifting/payment event date where present |
-| `khanna_market_prices` | Public Khanna mandi observations imported with their source, publication/observation date and original units retained. | date, mandi, crop/variety, grade, price type, price, unit, source URL/reference, retrieval date |
-| `msp_rates` | Official MSP values entered only after matching the relevant agricultural year and eligible crop/category to the official notification. | agricultural year, crop/category, MSP rate, unit, notification title, notification date, notification number, official source URL |
-| `profitability_comparison` | Derived from validated transactions and matched public reference prices/rates using consistent units and periods. | option, crop/category, quantity, gross revenue, deductions, allocated costs, net return, period, unit, reference source |
+-   **Wheat bag:** 50 kg per bag.
+-   **Wheat grouping:** HD-3086 and PBW-826 are grouped as
+    `Common wheat`, retaining their original variety values.
+-   **Deduction:** a `yes` flag attracts a 2.5% deduction on the
+    confirmed sale-amount column; `no` attracts zero.
+-   **Lifting delay:** if the agency payment due date is missing, use
+    the sale date as the reference date and flag the row
+    `lifting delay`.
+-   **MSP:** no MSP figure is used without its verified official
+    notification details.
 
-Exact source columns and final data types must be confirmed against the 12 monthly files. The current design notes do not contain those files or their schemas, so the fields above are proposed pending source inspection.
+## 2. Purpose and scope
+
+Compare the financial outcome of selling Basmati in the open market
+using verified Khanna mandi market-price data with the applicable
+government MSP option, using the client's 12 monthly transaction/book
+files.
+
+Comparisons must use comparable periods, quantities, units, crop
+categories and eligible procurement categories. Basmati must not be
+treated as the same product as another paddy category. Procurement
+eligibility must be confirmed before presenting MSP as an available
+option.
+
+## 3. Data flow
+
+1.  Preserve each of the 12 monthly source files unchanged and assign a
+    source-file identifier.
+2.  Load every source row into a staging table, retaining the source
+    filename and original row number.
+3.  Record physical/data row counts before processing, excluding header
+    rows and documenting any other excluded lines.
+4.  Standardise column names, dates, numeric formats and units in a
+    documented transformation step.
+5.  Apply only agreed corrections. Retain original value, corrected
+    value and correction reason.
+6.  Register and classify every source row using the statuses in Section
+    6.
+7.  Load validated transactions and verified public reference data into
+    output tables.
+8.  Calculate comparable revenue, costs and net returns using consistent
+    units and periods.
+9.  Run the checks in Section 8 and record unresolved items in the
+    decision log in Section 10.
 
 ## 4. Public market and MSP data sources
 
 ### 4.1 Khanna mandi market prices
-**Source status: not yet decided.** The exact public Khanna mandi website/data endpoint has not yet been identified and agreed for this project. Until the source is confirmed, no Khanna mandi price will be imported or used in the profitability comparison.
 
-**Interim display rule:** in any report or comparison sheet, show the Khanna market-price field as blank/null (not zero) and display the note `Khanna market price source pending confirmation — no verified price loaded`. Mark the comparison status as `Incomplete — pending source confirmation`. Do not calculate or display a Khanna-based revenue/net-return result until a verified source and price observation are approved. Retain the source name, URL, observation date, retrieval date, price type, variety/grade and unit fields for later traceability.
+**Source status: not yet decided.** The exact public Khanna mandi
+website/data endpoint and price basis have not yet been identified and
+agreed.
 
-Before using Khanna prices, confirm the exact public website/data endpoint, URL, fields available, update frequency and the price field selected for the comparison with the client. Do not substitute an unverified price or silently treat minimum, maximum and modal prices as interchangeable.
+**Interim display rule:** Until the source is confirmed, the Khanna
+market-price field must remain blank/null, not zero, and the report must
+display:
+
+`Khanna market price source pending confirmation — no verified price loaded`
+
+The comparison status must be
+`Incomplete — pending source confirmation`. Do not calculate or display
+a Khanna-based revenue or net-return result until a verified source and
+price observation are approved.
+
+Before using Khanna prices, confirm the public website/data endpoint,
+URL, available fields, update frequency, relevant variety/grade, unit
+and selected price type. Do not silently treat minimum, maximum and
+modal prices as interchangeable.
+
+**Owner:** Bathina Venkata Sailaja to identify and document a candidate
+source and its fields; Ankit Bansal to approve the source and price
+basis before import.
 
 ### 4.2 Government MSP
-**MSP figure status: no MSP figures are currently included or used in this design or comparison.** No MSP rate may be added to the analysis unless its official Government of India notification has first been verified. For each future MSP figure used, record all of the following:
-- official notification title/name;
-- notification date;
-- notification number;
-- crop/category and agricultural year;
-- rate and unit; and
-- official government URL or document reference.
 
-**Current treatment:** because the applicable agricultural year/category and official notification references have not yet been verified, the MSP register remains blank and no unreferenced MSP figure will be shown, calculated or compared. Populate this register from the relevant official notification before using any MSP figure.
+**No MSP figures are currently included or used.** An MSP rate may be
+added only after verifying the applicable official Government of India
+notification.
 
-| Agricultural year | Crop/category | MSP rate and unit | Official notification name | Date | Notification number | Official URL |
-|---|---|---:|---|---|---|---|
-| No MSP figure currently used | — | — | — | — | — | — |
+For every future MSP figure, record:
+
+-   official notification title/name;
+-   notification date;
+-   notification number;
+-   crop/category and agricultural year;
+-   rate and unit; and
+-   official government URL or document reference.
+
+Until those details and the applicable crop/category/year are verified,
+the MSP register remains empty and no unreferenced MSP figure is shown,
+calculated or compared.
 
 ## 5. Client-specified processing rules
 
-1. **Wheat bag weight:** use 50 kg per bag. Convert quantities to a common unit before comparing or aggregating.
-2. **Wheat grouping:** map both `HD-3086` and `PBW-826` to the reporting group `Common wheat`. Preserve the original variety value as well as the reporting group.
-3. **Deductions:** where the relevant deduction field is `yes` (case/whitespace normalised), calculate a deduction of 2.5% of the applicable sale amount. Where it is `no`, apply no deduction. Retain the source flag and calculated deduction amount. **The exact source column name for the sale amount has not yet been identified because the 12 monthly transaction files and their schemas have not been inspected in this workspace.** Do not guess a column name or calculate the deduction until the source files are inspected, the exact column is recorded here, and the mapping is confirmed.
-4. **Lifting delay:** where an agency payment due date is absent, use the sale date as the reference date and flag the row as `lifting delay`. Retain the missing-due-date indicator and the date used. If a lifting/payment event date exists, use it to calculate the elapsed days from the sale-date reference; if no event date exists, retain the flag but do not invent a delay duration.
-5. **MSP references:** use only verified official notifications with the name, date and notification number recorded as specified in Section 4.2.
+1.  **Wheat bag weight:** use 50 kg per bag. Convert quantities to a
+    common unit before comparing or aggregating.
+2.  **Wheat grouping:** map `HD-3086` and `PBW-826` to the reporting
+    group `Common wheat`. Preserve the original variety value.
+3.  **Deduction:** normalise the deduction flag for case and surrounding
+    whitespace. If the flag is `yes`, calculate 2.5% of the confirmed
+    sale-amount column. If it is `no`, calculate zero. Retain the source
+    flag and calculated deduction amount.
+    -   **Exact deduction-base column: NOT YET IDENTIFIED.**
+    -   The design notes supplied for this revision do not contain the
+        12 monthly transaction files or their schemas. Therefore, naming
+        a column here would be a guess.
+    -   **Build gate:** do not apply the deduction or proceed with the
+        first-slice calculation until the source files have been
+        inspected, the exact column name has been written into this
+        section, and Ankit has confirmed that it represents the intended
+        sale amount.
+4.  **Lifting delay:** where an agency payment due date is absent, use
+    the sale date as the reference date and flag the row
+    `lifting delay`. If a relevant lifting/payment event date exists,
+    calculate elapsed days from the sale-date reference. If no event
+    date exists, retain the flag but do not invent a duration.
+5.  **MSP references:** use only verified official notifications with
+    the required details recorded in Section 4.2.
 
 ## 6. Row-by-row accounting and reconciliation
 
-Every row in every one of the 12 monthly source files must appear in `source_row_register` and receive exactly one final status:
+Every data row in every one of the 12 monthly source files must appear
+in `source_row_register` and receive exactly one final status.
 
-| Status | Meaning | Required evidence |
-|---|---|---|
-| `loaded` | Row loaded without a correction. | Source file and row number, destination transaction ID |
-| `loaded with stated correction` | Row loaded after an explicit, traceable correction. | Original value, corrected value, correction rule/reason, destination transaction ID |
-| `set aside` | Row not loaded into the analytical transaction table. | Written reason, source file and row number, reviewer/resolution status |
+  ---------------------------------------------------------------------------------
+  Status                            Meaning                 Required evidence
+  --------------------------------- ----------------------- -----------------------
+  `loaded`                          Row loaded without      Source file, source row
+                                    correction.             number and destination
+                                                            transaction ID.
 
-Reconciliation procedure:
-- Record the physical/data row count for each source file before processing, excluding only header rows and documenting any other excluded lines.
-- Count source rows by file and compare with the sum of the three final statuses.
-- Confirm that each source row has exactly one register entry and exactly one final status.
-- Confirm that every loaded transaction links back to one source file and source row.
-- Report counts for `loaded`, `loaded with stated correction` and `set aside` by month and in total.
-- Investigate any count mismatch; do not mark the month reconciled until the difference is explained.
-- Keep a separate list of set-aside rows with reasons. Never delete or silently drop a row.
+  `loaded with stated correction`   Row loaded after an     Original value,
+                                    explicit, traceable     corrected value,
+                                    correction.             correction rule/reason
+                                                            and destination
+                                                            transaction ID.
 
-**Reconciliation output:** monthly source row count, loaded count, corrected count, set-aside count, accounted-for total and reconciliation difference. The reconciliation difference must be zero before the relevant file is declared reconciled.
+  `set aside`                       Row not loaded into the Written reason, source
+                                    analytical transaction  file, source row number
+                                    table.                  and reviewer/resolution
+                                                            status.
+  ---------------------------------------------------------------------------------
 
-**Current execution status (not yet reconciled):** the row-accounting method is defined, but actual source-row counts have not yet been produced. The 12 monthly source files must be inspected and ingested before loaded, corrected and set-aside counts can be stated. No count is to be estimated or represented as complete.
+### Reconciliation procedure
 
-| Reconciliation measure | Current value |
-|---|---:|
-| Monthly source files expected | 12 |
-| Source rows counted | Pending source-file inspection |
-| Loaded | Pending |
-| Loaded with stated correction | Pending |
-| Set aside | Pending |
-| Accounted-for total | Pending |
-| Reconciliation difference | Pending — must be 0 before reconciliation is declared complete |
+-   Record the row count for each source file before processing.
+-   Create exactly one register entry and one final status for every
+    source row.
+-   Link every loaded transaction to its source file and source row.
+-   Report `loaded`, `loaded with stated correction` and `set aside`
+    counts by file/month and in total.
+-   Maintain a separate list of set-aside rows with written reasons.
+-   Investigate every mismatch. A file is not reconciled until its
+    difference is zero.
+-   Never silently drop or delete a source row.
 
-**Owner:** Bathina Venkata Sailaja — inspect each monthly file, populate the row register and produce the per-file and annual counts. Team lead Visesh — support repository coordination/review. Ankit Bansal — review any business-rule exceptions and set-aside reasons requiring client decisions.
+**Reconciliation formula:**
 
-## 7. Measures
+`Reconciliation difference = source row count − (loaded + loaded with stated correction + set aside)`
 
-- **Gross revenue** = quantity sold × realised selling price, after converting quantity and price to compatible units.
-- **Deduction amount** = applicable sale amount × 2.5% when the deduction flag is `yes`; otherwise zero.
-- **Total cost** = sum of applicable production and selling expenses included in the agreed scope.
-- **Net return** = gross revenue − deduction amount − total cost.
-- **Profit per quintal** = net return ÷ quantity in quintals, where quantity is positive.
-- **Profit per acre** = net return ÷ cultivated acres, only if reliable land-area data is available.
+The reconciliation difference must equal **0** for each file and for the
+overall total before reconciliation is declared complete.
 
-For wheat, 50 kg is one bag; 20 such bags equal 1,000 kg (one metric tonne). Convert all quantities to a common unit before comparison. Confirm the exact sale-amount field used for the 2.5% deduction from the source schema.
+### Current reconciliation status
 
-## 8. Data checks
+  Measure                                                        Current value
+  ------------------------------- --------------------------------------------
+  Monthly source files expected                                             12
+  Source rows counted               Pending inspection of the 12 monthly files
+  Loaded                                                               Pending
+  Loaded with stated correction                                        Pending
+  Set aside                                                            Pending
+  Accounted-for total                                                  Pending
+  Reconciliation difference                              Pending --- must be 0
 
-1. All 12 expected monthly files are present and readable.
-2. Required columns and data types are checked against each file's actual schema.
-3. Source row counts are recorded before transformation.
-4. Every source row has exactly one row-register entry and one final status.
-5. Monthly and annual row-accounting totals reconcile; reconciliation difference is zero.
-6. Duplicate candidates are identified using source-appropriate keys and reviewed; no row is removed without a recorded reason.
-7. Missing dates, quantities, prices, expense values and due dates are reported.
-8. Sale dates, due dates and event dates are valid dates; date order anomalies are flagged for review.
-9. Wheat bag quantities use 50 kg per bag and unit conversions are tested.
-10. `HD-3086` and `PBW-826` map to `Common wheat`, while original variety values remain available.
-11. `yes` deduction rows calculate at 2.5%; `no` rows calculate at zero; sample calculations are independently checked.
-12. Rows missing an agency payment due date are flagged `lifting delay` and use sale date as the reference date.
-13. Khanna prices match the relevant date, mandi, crop/variety, grade, price type and unit.
-14. Each MSP figure is supported by the official notification name, date, notification number, agricultural year, eligible category and unit.
-15. Revenue, deductions, costs and net-return calculations are checked using hand-calculated sample rows.
-16. Aggregated income and expense totals are reconciled to the source books where possible.
-17. All set-aside rows have written reasons; all corrections have before/after values and a reason.
+**Important:** The counts above are deliberately not fabricated. The
+design-notes file supplied for this revision is not the set of 12
+monthly transaction files, so it cannot establish the actual column
+names or row counts.
 
-## 9. Risks and mitigations
+**Owners:** Bathina Venkata Sailaja --- inspect the 12 files, populate
+the row register and produce per-file and total counts. Visesh ---
+provide team/repository support. Ankit Bansal --- review business-rule
+exceptions and set-aside reasons requiring client decisions.
 
-| Risk | Potential impact | Mitigation / treatment |
-|---|---|---|
-| MSP figure is not tied to the correct official notification | Incorrect or unauditable comparison | Do not use the figure until notification name, date, number, category and year are verified. |
-| Basmati is compared with an ineligible or non-equivalent MSP category | Misleading selling-option comparison | Validate procurement eligibility and show category differences clearly. |
-| Khanna market price type or grade is mismatched | Revenue estimate may be overstated or understated | Record price type, grade, date and unit; agree the comparison price basis. |
-| Missing or inconsistent source columns | Incorrect mapping or incomplete measures | Inspect all 12 schemas; document mappings and unresolved fields before loading. |
-| Rows are dropped or duplicated during consolidation | Incomplete or overstated totals | Use the source row register and zero-difference reconciliation. |
-| Incorrect bag weight or unit conversion | Incorrect quantities and financial results | Apply 50 kg per wheat bag and test conversions. |
-| Deduction applied to the wrong base amount | Incorrect net return | Confirm the source sale-amount field and test 2.5% calculations. |
-| Missing agency due date | Lifting-delay assessment may be incomplete | Use sale date as reference and flag `lifting delay`; do not invent missing event dates or durations. |
-| Duplicate or ambiguous transactions | Double counting or wrongful exclusion | Flag candidates for review and retain a written disposition. |
-| Missing land-area data or incomplete expense coverage | Profit-per-acre or net-return measure may be unreliable | Calculate only where inputs are available; disclose exclusions and scope. |
-| Public data is stale or unavailable for a date/category | Weak or missing market comparison | Record retrieval date and source coverage; flag unmatched observations. |
+## 7. Tables and how they are built
 
-## 10. Decision log and open items
+  ------------------------------------------------------------------------------
+  Table                        How it is built         Key fields
+  ---------------------------- ----------------------- -------------------------
+  `source_row_register`        One entry for every row `source_file`,
+                               in every monthly file,  `source_row_number`,
+                               created during          `load_status`, `reason`,
+                               ingestion before        `correction_applied`,
+                               cleaning.               `loaded_transaction_id`
 
-The following are client instructions, not analyst assumptions:
+  `annual_transactions`        Union of the 12 monthly `transaction_id`,
+                               files after             `source_file`,
+                               standardisation and     `source_row_number`,
+                               approved corrections,   transaction/sale date,
+                               retaining source-row    crop/variety, quantity,
+                               lineage.                unit, income, expense,
+                                                       deduction flag, confirmed
+                                                       sale-amount field, agency
+                                                       due date, lifting/payment
+                                                       event date where present
 
-| Item | Agreed rule | Basis |
-|---|---|---|
-| Wheat bag weight | 50 kg | Client instruction, 19 December 2026 |
-| Wheat variety grouping | HD-3086 and PBW-826 → `Common wheat` | Client instruction, 19 December 2026 |
-| `yes` deduction | 2.5% | Client instruction, 19 December 2026 |
-| Missing agency payment due date | Use sale date as reference and flag `lifting delay` | Client instruction, 19 December 2026 |
+  `khanna_market_prices`       Verified public Khanna  date, mandi,
+                               mandi observations with crop/variety, grade,
+                               source and original     price type, price, unit,
+                               units retained.         source URL/reference,
+                                                       retrieval date
 
-Assumptions / decisions requiring confirmation:
+  `msp_rates`                  Official MSP values     agricultural year,
+                               entered only after      crop/category, MSP rate,
+                               matching the            unit, notification title,
+                               agricultural year and   notification date,
+                               eligible crop/category  notification number,
+                               to the official         official source URL
+                               notification.           
 
-| Item | Current treatment / assumption | Why it needs confirmation |
-|---|---|---|
-| Deduction base | Apply 2.5% to the source column that represents the actual sale amount; exact column name remains pending source-schema inspection. No alternative or inferred column will be substituted. | The 12 monthly transaction files and their schemas are not available in the materials inspected for this revision. **Owner: Bathina Venkata Sailaja** to inspect and document the exact column; **Ankit Bansal** to confirm that it represents the intended sale amount. |
-| Lifting-delay duration | Calculate elapsed days from sale date only where a relevant lifting/payment event date exists; otherwise flag without inventing a duration. | Confirm which event date represents completion of lifting/payment, if present. |
-| Khanna public market source and price basis | Source not yet decided. No Khanna price will be used until the exact public source, URL, available fields, update frequency and price basis are agreed. | The exact source and suitable price field have not yet been confirmed. |
-| MSP use | No MSP figure is included or used until the applicable official notification is verified and its title, date and number are recorded. | The applicable agricultural year/category and official notification references have not yet been confirmed. |
-| Duplicate handling | Flag and review; do not automatically delete. | A reliable duplicate key and disposition rule must be agreed from source fields. |
-| Cost scope | Include only agreed production and selling expenses available in the books. | Confirm which expense categories belong in the comparison. |
-| MSP applicability | Use only the official notification for the matching year and eligible category. | Actual year/category and notification references remain to be verified. |
+  `profitability_comparison`   Derived from validated  option, crop/category,
+                               transactions and        quantity, gross revenue,
+                               matched public          deductions, allocated
+                               reference prices/rates  costs, net return,
+                               using consistent units  period, unit, reference
+                               and periods.            source
+  ------------------------------------------------------------------------------
 
-## 11. First data slice and approval gate
+Exact source-column mappings and final data types must be completed
+after inspecting the 12 monthly files.
 
-After design approval, build and test one representative monthly-file slice end to end: preserve raw input, register every source row, apply the approved transformations, validate, produce the relevant output table(s), and show a preliminary calculation with traceability to source rows.
+## 8. Measures
 
-Do not expand beyond the approved first slice until the client gives written approval. Do not proceed with implementation beyond the first data slice before the design itself is approved.
+-   **Gross revenue** = quantity sold × realised selling price, after
+    converting quantity and price to compatible units.
+-   **Deduction amount** = confirmed sale amount × 2.5% when the
+    deduction flag is `yes`; otherwise zero.
+-   **Total cost** = sum of applicable production and selling expenses
+    included in the agreed scope.
+-   **Net return** = gross revenue − deduction amount − total cost.
+-   **Profit per quintal** = net return ÷ quantity in quintals, where
+    quantity is positive.
+-   **Profit per acre** = net return ÷ cultivated acres, only where
+    reliable land-area data is available.
 
-## 12. Client approval record
+For wheat, one bag is 50 kg; 20 bags equal 1,000 kg (one metric tonne).
+The deduction measure must remain disabled until the exact sale-amount
+column is identified and confirmed.
 
-- **Sent to client:** Pending.
-- **Send date:** Record the actual date sent.
-- **Approval received:** Pending.
-- **Written approval / conditions:** Record the client's response and any conditions here.
+## 9. Data checks
 
+1.  All 12 expected monthly files are present and readable.
+2.  Required columns and data types are checked against each file's
+    actual schema.
+3.  Source row counts are recorded before transformation.
+4.  Every source row has exactly one row-register entry and one final
+    status.
+5.  Monthly and annual row-accounting totals reconcile with a zero
+    difference.
+6.  Duplicate candidates are identified using source-appropriate keys
+    and reviewed; no row is removed without a recorded reason.
+7.  Missing dates, quantities, prices, expense values and due dates are
+    reported.
+8.  Dates are valid and date-order anomalies are flagged.
+9.  Wheat bag quantities use 50 kg per bag and unit conversions are
+    tested.
+10. `HD-3086` and `PBW-826` map to `Common wheat`, while original
+    variety values remain available.
+11. `yes` deduction rows calculate at 2.5% of the confirmed sale-amount
+    column; `no` rows calculate at zero. Sample calculations are
+    independently checked.
+12. Rows missing an agency payment due date are flagged `lifting delay`
+    and use the sale date as the reference date.
+13. Khanna prices match the relevant date, mandi, crop/variety, grade,
+    price type and unit.
+14. Every MSP figure is supported by the official notification name,
+    date, number, agricultural year, eligible category and unit.
+15. Revenue, deductions, costs and net-return calculations are checked
+    using hand-calculated sample rows.
+16. Aggregated income and expense totals are reconciled to source books
+    where possible.
+17. All set-aside rows have written reasons; all corrections have
+    before/after values and a reason.
 
-Assumptions / decisions requiring confirmation (with named owners):
+## 10. Risks and mitigations
 
-| Item | Current treatment / assumption | Owner | Next action / confirmation required |
-|---|---|---|---|
-| Deduction base column | No column name has been assumed. The 2.5% calculation is held until the exact sale-amount column is identified from the source files. | Bathina Venkata Sailaja; Ankit Bansal to confirm business meaning | Sailaja to inspect all monthly schemas and record the exact column name; Ankit to confirm it represents the intended sale amount. |
-| Khanna source and interim display | Source not yet decided. Show a blank/null price, never zero, with `Khanna market price source pending confirmation — no verified price loaded`; mark comparison incomplete. | Bathina Venkata Sailaja; Ankit Bansal to approve source/price basis | Identify candidate public source and fields; obtain client confirmation before importing prices. |
-| Row counts and reconciliation | Counts are pending; do not claim every row has been reconciled until the 12 files are ingested and the three statuses total to each source-file row count. | Bathina Venkata Sailaja; Visesh for team/repository support | Produce per-file and total counts for loaded, loaded with stated correction and set aside; explain all differences. |
-| Lifting-delay duration | Calculate elapsed days from sale date only where a relevant lifting/payment event date exists; otherwise retain the flag without inventing a duration. | Bathina Venkata Sailaja; Ankit Bansal to confirm event-date meaning | Confirm which source event date represents completion of lifting/payment, if present. |
-| Duplicate handling | Flag and review; do not automatically delete. | Bathina Venkata Sailaja; Ankit Bansal for disputed business cases | Agree a duplicate key and record a disposition for each candidate. |
-| Cost scope | Include only agreed production and selling expenses available in the books. | Ankit Bansal (business scope); Bathina Venkata Sailaja (mapping) | Client to confirm expense categories; Sailaja to map the confirmed categories to source columns. |
-| MSP applicability | No MSP figure is used until the matching official notification is verified and recorded. | Bathina Venkata Sailaja; Ankit Bansal to confirm relevant crop/category/year | Verify notification title, date, number, agricultural year, eligible category, rate, unit and official URL before use. |
+  -----------------------------------------------------------------------
+  Risk                    Potential impact        Mitigation / treatment
+  ----------------------- ----------------------- -----------------------
+  MSP figure is not tied  Incorrect or            Do not use the figure
+  to the correct official unauditable comparison  until notification
+  notification                                    details and
+                                                  applicability are
+                                                  verified.
+
+  Basmati is compared     Misleading comparison   Validate procurement
+  with an ineligible or                           eligibility and show
+  non-equivalent MSP                              category differences.
+  category                                        
+
+  Khanna price type or    Revenue estimate may be Record price type,
+  grade is mismatched     overstated or           grade, date and unit;
+                          understated             obtain client agreement
+                                                  on the price basis.
+
+  Missing or inconsistent Incorrect mapping or    Inspect all 12 schemas
+  source columns          incomplete measures     and document mappings
+                                                  before loading.
+
+  Rows are dropped or     Incomplete or           Use the source row
+  duplicated during       overstated totals       register and
+  consolidation                                   zero-difference
+                                                  reconciliation.
+
+  Incorrect bag weight or Incorrect quantities    Apply 50 kg per wheat
+  unit conversion         and financial results   bag and test
+                                                  conversions.
+
+  Deduction applied to    Incorrect net return    Identify and confirm
+  the wrong base amount                           the exact sale-amount
+                                                  column before
+                                                  calculating 2.5%.
+
+  Missing agency due date Lifting-delay           Use sale date as
+                          assessment may be       reference and flag
+                          incomplete              `lifting delay`; do not
+                                                  invent missing event
+                                                  dates or durations.
+
+  Duplicate or ambiguous  Double counting or      Flag candidates for
+  transactions            wrongful exclusion      review and retain a
+                                                  written disposition.
+
+  Missing land-area data  Profit-per-acre or      Calculate only where
+  or incomplete expense   net-return measure may  inputs are available;
+  coverage                be unreliable           disclose exclusions and
+                                                  scope.
+
+  Public data is stale or Weak or missing market  Record retrieval date
+  unavailable             comparison              and source coverage;
+                                                  flag unmatched
+                                                  observations.
+  -----------------------------------------------------------------------
+
+## 11. Decision log --- open items and owners
+
+  -----------------------------------------------------------------------------
+  Open item         Current treatment  Owner                 Next action
+  ----------------- ------------------ --------------------- ------------------
+  Exact sale-amount Not yet            Bathina Venkata       Sailaja to inspect
+  column for        identified; no     Sailaja; Ankit Bansal the 12 monthly
+  deduction         column name or     to confirm business   source files and
+                    deduction          meaning.              write the exact
+                    calculation is                           column name here.
+                    assumed.                                 Ankit to confirm
+                                                             it represents the
+                                                             intended sale
+                                                             amount.
+
+  Khanna source and Source not yet     Bathina Venkata       Identify candidate
+  price basis       decided. Keep      Sailaja; Ankit Bansal public source, URL
+                    price blank/null,  to approve.           and fields; obtain
+                    never zero, and                          Ankit's approval
+                    show the                                 before importing
+                    pending-source                           prices.
+                    note.                                    
+
+  Row counts and    Actual counts are  Bathina Venkata       Produce per-file
+  reconciliation    pending; no claim  Sailaja; Visesh for   and total loaded,
+                    of completed       team/repository       corrected and
+                    reconciliation is  support.              set-aside counts
+                    made.                                    and a zero
+                                                             reconciliation
+                                                             difference.
+
+  Duplicate review  Flag candidates;   Bathina Venkata       Propose a
+                    do not             Sailaja; Ankit Bansal source-based
+                    automatically      for disputed business duplicate key and
+                    delete.            cases.                record the
+                                                             disposition of
+                                                             each candidate.
+
+  Cost categories   Include only       Ankit Bansal for      Ankit to confirm
+                    agreed production  business scope;       categories;
+                    and selling        Bathina Venkata       Sailaja to map
+                    expenses available Sailaja for mapping.  them to source
+                    in the books.                            columns.
+
+  Lifting-delay     If due date is     Bathina Venkata       Confirm which
+  event-date        missing, use sale  Sailaja; Ankit Bansal available source
+  meaning           date as reference  to confirm business   event date
+                    and flag           meaning.              represents
+                    `lifting delay`;                         completion of
+                    do not invent                            lifting/payment.
+                    duration without                         
+                    an event date.                           
+
+  MSP applicability No MSP figure is   Bathina Venkata       Verify
+                    used until the     Sailaja; Ankit Bansal notification
+                    matching official  to confirm relevant   title, date,
+                    notification is    crop/category/year.   number,
+                    verified.                                agricultural year,
+                                                             eligible category,
+                                                             rate, unit and
+                                                             official URL
+                                                             before use.
+  -----------------------------------------------------------------------------
+
+### Client instructions (not assumptions)
+
+  -----------------------------------------------------------------------
+  Item                    Agreed rule             Basis
+  ----------------------- ----------------------- -----------------------
+  Wheat bag weight        50 kg                   Client instruction, 19
+                                                  December 2026
+
+  Wheat variety grouping  HD-3086 and PBW-826 →   Client instruction, 19
+                          `Common wheat`          December 2026
+
+  `yes` deduction         2.5% of the confirmed   Client instruction, 19
+                          sale-amount column      December 2026
+
+  Missing agency payment  Use sale date as        Client instruction, 19
+  due date                reference and flag      December 2026
+                          `lifting delay`         
+  -----------------------------------------------------------------------
+
+## 12. First data slice and approval gate
+
+After the outstanding deduction-base column is identified and confirmed,
+the first-slice work may proceed only within the client's written
+approval. The first slice should use one representative monthly file end
+to end: preserve raw input, register every source row, apply approved
+transformations, validate, produce relevant output tables and show a
+preliminary calculation traceable to source rows.
+
+Do not expand beyond the approved first slice until Ankit gives written
+confirmation of the next step. Do not apply the 2.5% deduction before
+the exact sale-amount column is recorded and confirmed.
+
+## 13. Approval record
+
+-   **Design approval for first-slice direction:** Ankit's approval
+    message received on 21 December 2026, subject to the follow-up
+    requirements stated in his subsequent message.
+-   **Outstanding condition:** exact sale-amount column must be named in
+    this document before any build.
+-   **Next-step approval:** Pending Ankit's written confirmation.
