@@ -10,28 +10,28 @@
 | Release | v1.0.0 |
 | Design version | 1.0 |
 | Prepared | 21 December 2026 |
-| Status | Revised for client review; approval required before build proceeds beyond the first data slice |
+| Status | First-slice design approved; work beyond the first slice remains on hold pending Ankit’s written confirmation |
 
 ---
 
-## 1. Purpose and scope
+## 1. Purpose and approved first-slice scope
 
-Phase 1 will create one traceable, checked view of the client's twelve months of paddy and wheat transactions and compare eligible transactions with real public market prices and arrivals for the relevant commodity, variety, market and date.
+The approved first slice is a controlled, end-to-end validation of **one representative monthly transaction file**. It is intended to prove source preservation, row registration, approved transformations, validation, reconciliation and traceability before any wider build is considered.
 
-The Phase 1 period represented by the supplied transaction archive is **1 December 2025 to 30 November 2026**.
+The supplied archive covers **1 December 2025 to 30 November 2026** and contains twelve monthly CSV files. The archive inventory and the 48 exact repeated-copy references below document the available source material; they do not authorize processing or delivery beyond the approved first slice.
 
-In scope:
+**Included in the first slice only:**
 
-- Ingest all twelve monthly files without overwriting or manually editing the originals.
-- Register every source row and record its disposition.
-- Validate every column, review duplicate and test-row candidates, and reconcile source counts.
-- Normalize quantities to quintals while retaining original quantity and unit.
-- Build documented clean tables and define each measure once.
-- Bring in daily public market prices and arrivals from Agmarknet or the data.gov.in “Variety-wise Daily Market Prices” dataset, recording source, download date and missing days.
-- Calculate client measures only where source fields and business rules support them.
-- Deliver a Streamlit dashboard, findings report (maximum six pages), data quality note and release artefacts.
+- Select one representative monthly file for the first-slice walkthrough; retain its original bytes unchanged.
+- Register every source row in that file with source filename and original CSV row number.
+- Apply the documented validation and row-disposition rules to that file, retaining an audit trail.
+- Demonstrate the agreed 50 kg wheat-bag conversion and the HD-3086 / PBW-826 “Common wheat” reporting group where applicable.
+- Demonstrate the 2.5% “yes” deduction only after the exact indicator and the `AMOUNT` business meaning are confirmed; do not calculate it while either is unresolved.
+- Produce first-slice reconciliation evidence and a traceable sample output.
 
-Out of scope for this release: forecasting. Forecasting is reserved for Release 2.0.
+**Not authorized as part of this first slice:** full twelve-month ingestion, market-price integration or publication, MSP comparison, profitability/cost calculations, dashboard/report release, or any other Phase 1 expansion. These remain deferred until Ankit gives written confirmation of the next step. No unverified Khanna price or MSP rate will be displayed or calculated.
+
+Forecasting remains outside Phase 1 and is reserved for Release 2.0.
 
 ## 2. Source files and initial inventory
 
@@ -109,7 +109,64 @@ An initial exact-row comparison was run across the twelve supplied CSVs. The res
 | **Accounted for** | **1,265** | Loaded + corrected + set aside |
 | **Reconciliation difference** | **0** | Source rows − accounted rows |
 
-**Important review note:** repeated `TXN_NO` values that are not identical full rows are not automatically removed. Some repeated transaction numbers have differing values (including quantity), and must be reviewed as possible split entries, source errors or duplicates. They remain in the 1,217-row initial load pending that review. The 48 set-aside rows are exact repeated copies only. The row-level register will list each set-aside file, source row number, transaction number and reason.
+**Important review note:** repeated `TXN_NO` values that are not identical full rows are not automatically removed. Some repeated transaction numbers have differing values (including quantity), and must be reviewed as possible split entries, source errors or duplicates. They remain in the initial inventory pending that review. The 48 set-aside rows are exact repeated copies only. Their source filenames and original CSV line numbers (header is line 1) are explicitly recorded in section 4.2 below. The earlier inventory counts are archive-level profiling evidence, not authorization to process all twelve files in the first slice.
+
+### 4.2 Row-level register: 48 exact repeated copies set aside
+
+Each listed row is an exact full-row repeat of the earlier retained row in the same monthly file. “Kept row” identifies the first occurrence; “set-aside row” is the later repeated copy. Row numbers are physical CSV line numbers, including the header as line 1. No repeated `TXN_NO` with differing row content is included in this list.
+
+| # | Source filename | Set-aside source row | Matching kept row |
+|---:|---|---:|---:|
+| 1 | `BANSAL_book_2025_12.csv` | 20 | 4 |
+| 2 | `BANSAL_book_2025_12.csv` | 44 | 3 |
+| 3 | `BANSAL_book_2026_01.csv` | 10 | 7 |
+| 4 | `BANSAL_book_2026_01.csv` | 17 | 5 |
+| 5 | `BANSAL_book_2026_01.csv` | 19 | 4 |
+| 6 | `BANSAL_book_2026_01.csv` | 20 | 8 |
+| 7 | `BANSAL_book_2026_01.csv` | 21 | 3 |
+| 8 | `BANSAL_book_2026_01.csv` | 23 | 3 |
+| 9 | `BANSAL_book_2026_02.csv` | 9 | 7 |
+| 10 | `BANSAL_book_2026_02.csv` | 17 | 14 |
+| 11 | `BANSAL_book_2026_02.csv` | 19 | 8 |
+| 12 | `BANSAL_book_2026_02.csv` | 21 | 14 |
+| 13 | `BANSAL_book_2026_02.csv` | 22 | 6 |
+| 14 | `BANSAL_book_2026_02.csv` | 23 | 6 |
+| 15 | `BANSAL_book_2026_03.csv` | 7 | 4 |
+| 16 | `BANSAL_book_2026_03.csv` | 18 | 14 |
+| 17 | `BANSAL_book_2026_03.csv` | 26 | 8 |
+| 18 | `BANSAL_book_2026_04.csv` | 153 | 35 |
+| 19 | `BANSAL_book_2026_04.csv` | 163 | 141 |
+| 20 | `BANSAL_book_2026_04.csv` | 194 | 118 |
+| 21 | `BANSAL_book_2026_04.csv` | 197 | 177 |
+| 22 | `BANSAL_book_2026_05.csv` | 24 | 13 |
+| 23 | `BANSAL_book_2026_05.csv` | 31 | 9 |
+| 24 | `BANSAL_book_2026_05.csv` | 85 | 32 |
+| 25 | `BANSAL_book_2026_05.csv` | 157 | 32 |
+| 26 | `BANSAL_book_2026_05.csv` | 162 | 130 |
+| 27 | `BANSAL_book_2026_05.csv` | 170 | 48 |
+| 28 | `BANSAL_book_2026_06.csv` | 7 | 4 |
+| 29 | `BANSAL_book_2026_06.csv` | 9 | 2 |
+| 30 | `BANSAL_book_2026_06.csv` | 21 | 18 |
+| 31 | `BANSAL_book_2026_06.csv` | 27 | 8 |
+| 32 | `BANSAL_book_2026_06.csv` | 30 | 23 |
+| 33 | `BANSAL_book_2026_07.csv` | 4 | 2 |
+| 34 | `BANSAL_book_2026_07.csv` | 13 | 2 |
+| 35 | `BANSAL_book_2026_07.csv` | 15 | 6 |
+| 36 | `BANSAL_book_2026_07.csv` | 19 | 11 |
+| 37 | `BANSAL_book_2026_07.csv` | 23 | 6 |
+| 38 | `BANSAL_book_2026_07.csv` | 25 | 2 |
+| 39 | `BANSAL_book_2026_08.csv` | 26 | 18 |
+| 40 | `BANSAL_book_2026_08.csv` | 28 | 18 |
+| 41 | `BANSAL_book_2026_09.csv` | 41 | 13 |
+| 42 | `BANSAL_book_2026_09.csv` | 49 | 23 |
+| 43 | `BANSAL_book_2026_10.csv` | 67 | 15 |
+| 44 | `BANSAL_book_2026_10.csv` | 261 | 216 |
+| 45 | `BANSAL_book_2026_11.csv` | 56 | 24 |
+| 46 | `BANSAL_book_2026_11.csv` | 184 | 42 |
+| 47 | `BANSAL_book_2026_11.csv` | 193 | 160 |
+| 48 | `BANSAL_book_2026_11.csv` | 215 | 180 |
+
+**Register check:** 48 entries are listed above; they reconcile to the archive-level set-aside count of 48. The register records source provenance only and does not authorize further ingestion or duplicate-resolution work beyond the approved first slice.
 
 The counts above are the initial inventory disposition, not a claim that all 1,217 loaded rows have passed every business validation. Validation failures discovered later will receive a new recorded disposition and the reconciliation table will be regenerated. No row may disappear silently.
 
@@ -230,25 +287,29 @@ All clean tables are built from version-controlled SQL. Each measure is defined 
 
 The exact transaction-type mapping for “paid” versus “received” and the market price statistic (modal, minimum, maximum or another approved measure) must be confirmed before final measures are published.
 
-## 10. Decision log and named owners
+## 10. Decision log — four open decisions and named owners
 
-| Decision | Current design position | Owner / approver |
-|---|---|---|
-| Sale-amount column | `AMOUNT` is the exact amount column in all 12 files and is the candidate deduction base. Confirm its business meaning and deduction base. | **Bathina Venkata Sailaja** — inspect and document source; **Ankit Bansal** — confirm accounting meaning. |
-| Khanna public market source | Use Agmarknet or data.gov.in “Variety-wise Daily Market Prices”; exact resource and canonical Khanna mapping must be selected and recorded before comparison. | **Bathina Venkata Sailaja** — identify, document and test source; **Ankit Bansal** — approve market identity and source basis. |
-| Duplicate review | Set aside 48 exact repeated copies in the initial inventory. Repeated `TXN_NO` rows with differing content remain flagged for review, not automatically deleted. | **Bathina Venkata Sailaja** — maintain row-level duplicate register and review; **Visesh** — support technical review; **Ankit Bansal** — decide disputed business cases. |
-| Cost categories | Profitability and net-realisation calculations require an agreed list of cost categories and treatment of commission/deductions. No unapproved categories will be invented. | **Ankit Bansal** — define/approve business cost scope; **Bathina Venkata Sailaja** — map approved categories to source fields and tables. |
-| Row counts and reconciliation | Initial source count 1,265; 1,217 loaded; 0 corrected; 48 exact duplicate copies set aside; difference 0. Recompute after full validation. | **Bathina Venkata Sailaja** — row register and reconciliation; **Visesh** — review pipeline/count checks. |
-| Lifting event date | Use transaction/sale date as reference where agency payment due date is missing; flag if actual event date is unavailable and do not invent duration. | **Bathina Venkata Sailaja** — inspect available fields; **Ankit Bansal** — confirm business interpretation. |
-| MSP applicability | No rate without named, verified official notification and all required metadata. | **Bathina Venkata Sailaja** — verify notification; **Ankit Bansal** — confirm applicable crop/category/season. |
-| 50 kg bag and wheat group | Bags convert at 50 kg; HD-3086 and PBW-826 report under “Common wheat”, retaining original variety. | **Bathina Venkata Sailaja** — implement; **Ankit Bansal** — confirm business rule. |
-| 2.5% deduction | Apply only to confirmed `yes` rows, using `AMOUNT` as candidate base pending confirmation. | **Bathina Venkata Sailaja** — implement after confirmation; **Ankit Bansal** — confirm indicator and base. |
+| Open decision | Current treatment | Named owner(s) | Next action |
+|---|---|---|---|
+| Exact sale-amount column / deduction base | `AMOUNT` is the exact amount column in all twelve source headers and is the candidate base. Its business meaning and the source location of the applicable `yes` indicator remain to be confirmed. Do not activate the deduction until both are confirmed. | **Bathina Venkata Sailaja** — inspect and document source fields; **Ankit Bansal** — confirm accounting meaning and deduction basis. | Record the exact source indicator field (if present) and obtain Ankit's confirmation that `AMOUNT` is the amount on which the 2.5% deduction is charged. |
+| Khanna market-price source and price basis | No Khanna price is loaded or displayed as a value. Keep the field blank/null with a pending-confirmation note. | **Bathina Venkata Sailaja** — identify and document candidate source; **Ankit Bansal** — approve market identity, source and price basis. | Identify the exact public resource, URL, update frequency and suitable price statistic; obtain written approval before any market-price work. |
+| Duplicate review | The 48 exact repeated copies are itemized in section 4.2. Repeated `TXN_NO` values with differing content remain flagged, not automatically removed. | **Bathina Venkata Sailaja** — maintain the row-level register and review; **Visesh** — technical support; **Ankit Bansal** — decide disputed business cases. | Review non-identical repeated transaction numbers and record a disposition for each; do not silently delete records. |
+| Cost categories | No profitability or net-realisation calculation will be produced until cost categories and treatment of commission/deductions are agreed. | **Ankit Bansal** — define and approve business cost scope; **Bathina Venkata Sailaja** — map approved categories to source fields. | Ankit to confirm the categories; Sailaja to document source mappings only after approval. |
+
+### Agreed controls (not open decisions)
+
+- Wheat bags are **50 kg**; `Bags` convert at 0.5 quintal per bag.
+- `HD-3086` and `PBW-826` are grouped as **“Common wheat”**, while retaining original variety.
+- The **2.5% “yes” deduction** rule is retained, but activation is blocked by the open deduction-base/indicator confirmation above.
+- Where the agency payment due date is missing, use the sale date as the reference date and flag **“lifting delay”**; do not invent a duration without the relevant event date.
+- No MSP figure may be used without the matching verified official notification and its required metadata.
+- Archive-level row counts are 1,265 source rows, 1,217 remaining after exact-repeat set-asides, 0 corrected in the initial inventory, 48 set aside, and reconciliation difference 0. These are inventory counts, not evidence that all twelve files have been built or business-validated.
 
 ## 11. Quality checks and acceptance evidence
 
 The pipeline will produce machine-readable run logs and a data quality note covering:
 
-- all twelve expected monthly files received and read;
+- for the approved first slice, the selected representative file is received and read;
 - file checksums and source row counts;
 - column presence, types, required values and allowed domains;
 - date parsing and date-range checks;
@@ -299,7 +360,7 @@ The raw monthly transaction files and any personal data remain outside public re
 - Conduct the client walkthrough in the last week.
 - Forecasting remains Release 2.0 and is not included in Phase 1.
 
-**Approval gate:** This document is submitted for Ankit Bansal's review. The team will not proceed beyond the first data slice until written approval or written permission to proceed is received. Open decisions in section 10 must be resolved or explicitly accepted as limitations before the affected measures are released.
+**Approval gate:** Ankit has approved the design for the first slice only. Work must remain within that approved first-slice scope. Do not start full-archive ingestion, market-price integration, cost/profitability work, dashboard/report release or any other work beyond the first slice until Ankit confirms the next step in writing. The four open decisions in section 10 remain assigned to their named owners; affected measures stay blocked until the required confirmations are received.
 
 ---
 
