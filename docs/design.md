@@ -367,3 +367,19 @@ The raw monthly transaction files and any personal data remain outside public re
 **Prepared by:** Bathina Venkata Sailaja  
 **Team:** Team 8  
 **Client:** Bansal and Sons Commission Agents
+
+
+## Decision Log
+
+### Decision 1: Confirmation of Basmati Variety
+
+- **Date:** 21 December 2026
+- **Client:** Ankit
+- **Client confirmation:** Pusa 1121 is the basmati variety traded at Bansal and Sons Commission Agents.
+- **Required market price:** Khanna Agmarknet price for Pusa 1121.
+- **Preferred data source:** Official Government of India Agmarknet.
+- **Verification status:** Pending verification of an exact Pusa 1121 record for Khanna APMC.
+- **Previous reference:** 1121 Grade Range-1 is not to be treated as the actual Pusa 1121 price.
+- **Action:** Verify whether an exact Pusa 1121 record exists. If unavailable, identify the nearest available record and explain why it is not an exact match.
+- **Release condition:** Do not publish a substitute price as the Khanna Pusa 1121 price without client approval.
+- **Responsible:** Bathina Venkata Sailaja, Team 8.
