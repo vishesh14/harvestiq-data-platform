@@ -1,4 +1,14 @@
 # HarvestIQ — Phase 1 Design Document
+
+## Quantity unit and conversion
+
+- Clean quantity unit: **Quintal (Qtl)**, 100 kg, as specified in BRD R5 (page 5).
+- Source units in the twelve monthly files: **Qtl** (884 rows) and **Bags** (381 rows).
+- Qtl: retain the quantity. Bags: multiply by 0.375 for paddy (37.5 kg per bag) or 0.5 for wheat (50 kg per bag), per BRD section 11. The design confirms the wheat rule.
+- Flag unknown units or uncertain crop mappings for review before conversion.
+- Clean tables use coded party identifiers. Keep names, phone numbers and addresses in restricted raw files only.
+- First-slice conversion sample: March 2026, 31 source rows, 31 converted rows. Codes are assigned within this sample; cross-month identity mapping remains to be established before wider ingestion.
+
 ## Bansal and Sons Commission Agents | Data Foundation and Market Analytics
 
 | Item | Detail |
