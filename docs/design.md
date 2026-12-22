@@ -311,8 +311,7 @@ Net Lot Quantity = Gross Lot Quantity - Moisture Deduction
 
 Estimated Lot Value = Net Lot Quantity × Verified Market Price
 
-The moisture deduction percentage, thresholds and calculation
-method must be confirmed by Ankit before implementation.
+Ankit has accepted the 14% standard and the following rule. Above 14%, net quantity = gross quantity × (100 − measured moisture %) / 86. At or below 14%, net quantity equals gross quantity. Moisture deduction = gross quantity − net quantity.
 
 If the exact Pusa 1121 market price is unavailable for a date,
 the estimated lot value will display "Not available".
@@ -418,7 +417,7 @@ The raw monthly transaction files and any personal data remain outside public re
 | Testing and validation | 1 day |
 | Total | 3 working days |
 
-Target delivery: 5 January 2027.
+Original proposed target: 5 January 2027. Client rejected this date. Revised proposed readiness: 8 January 2027, conditional on approval and required inputs by 5 January and three working days on 6–8 January. Exact release date remains unconfirmed.
 
 Assumptions:
 - Client confirms the moisture deduction formula.
@@ -444,11 +443,16 @@ profitability, cost-category or forecasting work.
 - Required market: Khanna APMC, Punjab.
 - Required source: Official Agmarknet.
 - Required price: Pusa 1121 modal price in ₹/quintal.
-- Verification status: Pending retrieval and validation of the official market record.
-- Previous reference: 1121 Grade Range-1 is not an exact substitute for Pusa 1121.
+- Verification status: No exact Khanna Pusa 1121 record appears in the supplied CSVs. The latest supplied commodity report has no market or variety fields. An exact historical or current official record has not been established; verify against the official source before publication.
+- Previous reference: Khanna Paddy (Basmati), 1121 Grade Range-1, reportedly 8 January 2026 at ₹2,850/quintal, is an unverified candidate only. It identifies a specific 1121 grade but is not confirmed as Pusa 1121. Never substitute it.
 - Reporting rule: The sheet price must represent Pusa 1121.
-- Missing-price rule: If no exact Pusa 1121 price is reported for a date, display "Price not reported".
+- Missing-price rule: If no exact Pusa 1121 price is reported for a date, display "Price not reported" and leave the price and estimated lot value unavailable.
 - No substitution: A different variety must never be displayed as the Pusa 1121 price.
 - Reference rule: A nearest available record may be shown separately, clearly labelled with its actual variety, market, date and price.
 - Responsible: Bathina Venkata Sailaja.
 - Release condition: Verify the actual record and document the result before publishing the price.
+### Decision 2: Moisture and delivery
+
+- Client accepted 14% standard moisture and three working days including testing.
+- Scope approval remains pending. The revised 8 January 2027 target requires client confirmation and availability of inputs.
+
