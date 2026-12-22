@@ -10,7 +10,7 @@
 | Release | v1.0.0 |
 | Design version | 1.0 |
 | Prepared | 21 December 2026 |
-| Status | First-slice design approved; work beyond the first slice remains on hold pending Ankit’s written confirmation |
+| Status | First slice and January farmer sheet approved by Ankit Bansal; delivery 14 January 2027 |
 
 ---
 
@@ -29,7 +29,7 @@ The supplied archive covers **1 December 2025 to 30 November 2026** and contains
 - Demonstrate the 2.5% “yes” deduction only after the exact indicator and the `AMOUNT` business meaning are confirmed; do not calculate it while either is unresolved.
 - Produce first-slice reconciliation evidence and a traceable sample output.
 
-**Not authorized as part of this first slice:** full twelve-month ingestion, market-price integration or publication, MSP comparison, profitability/cost calculations, dashboard/report release, or any other Phase 1 expansion. These remain deferred until Ankit gives written confirmation of the next step. No unverified Khanna price or MSP rate will be displayed or calculated.
+**Outside the original first slice:** full twelve-month ingestion, market-price integration or publication, MSP comparison, profitability/cost calculations, dashboard/report release, or any other Phase 1 expansion. The January farmer sheet is separately approved under Decision 3. The six deferred items remain excluded. No unverified Khanna price or MSP rate will be displayed or calculated.
 
 Forecasting remains outside Phase 1 and is reserved for Release 2.0.
 
@@ -328,16 +328,16 @@ The system must not use another variety's price.
 
 ### Scope
 
-This is a proposed addition to the January change request.
+This addition is approved for the January release.
 It is not part of the previously approved first slice.
-Implementation requires written client approval.
+Written client approval has been received for this addition.
 
 ## 10. Decision log — four open decisions and named owners
 
 | Open decision | Current treatment | Named owner(s) | Next action |
 |---|---|---|---|
 | Exact sale-amount column / deduction base | `AMOUNT` is the exact amount column in all twelve source headers and is the candidate base. Its business meaning and the source location of the applicable `yes` indicator remain to be confirmed. Do not activate the deduction until both are confirmed. | **Bathina Venkata Sailaja** — inspect and document source fields; **Ankit Bansal** — confirm accounting meaning and deduction basis. | Record the exact source indicator field (if present) and obtain Ankit's confirmation that `AMOUNT` is the amount on which the 2.5% deduction is charged. |
-| Khanna market-price source and price basis | No Khanna price is loaded or displayed as a value. Keep the field blank/null with a pending-confirmation note. | **Bathina Venkata Sailaja** — identify and document candidate source; **Ankit Bansal** — approve market identity, source and price basis. | Identify the exact public resource, URL, update frequency and suitable price statistic; obtain written approval before any market-price work. |
+| Khanna market-price source and price basis | Show only verified Khanna Pusa 1121 modal prices; otherwise display Price not reported. See Decisions 1 and 3. | **Bathina Venkata Sailaja** — identify and document candidate source; **Ankit Bansal** — approve market identity, source and price basis. | Identify the exact public resource, URL, update frequency and suitable price statistic; written approval for the January sheet is recorded in Decision 3; verify the source record before publication. |
 | Duplicate review | The 48 exact repeated copies are itemized in section 4.2. Repeated `TXN_NO` values with differing content remain flagged, not automatically removed. | **Bathina Venkata Sailaja** — maintain the row-level register and review; **Visesh** — technical support; **Ankit Bansal** — decide disputed business cases. | Review non-identical repeated transaction numbers and record a disposition for each; do not silently delete records. |
 | Cost categories | No profitability or net-realisation calculation will be produced until cost categories and treatment of commission/deductions are agreed. | **Ankit Bansal** — define and approve business cost scope; **Bathina Venkata Sailaja** — map approved categories to source fields. | Ankit to confirm the categories; Sailaja to document source mappings only after approval. |
 
@@ -405,7 +405,7 @@ The raw monthly transaction files and any personal data remain outside public re
 - Conduct the client walkthrough in the last week.
 - Forecasting remains Release 2.0 and is not included in Phase 1.
 
-**Approval gate:** Ankit has approved the design for the first slice only. Work must remain within that approved first-slice scope. Do not start full-archive ingestion, market-price integration, cost/profitability work, dashboard/report release or any other work beyond the first slice until Ankit confirms the next step in writing. The four open decisions in section 10 remain assigned to their named owners; affected measures stay blocked until the required confirmations are received.
+**Approval gate:** Ankit approved the first slice and January daily farmer sheet change request. Only market-price and MSP work needed for the sheet is authorized. The six deferred items remain outside January scope. Other open decisions retain their named owners and controls.
 
 ### January Change Request — Proposed Effort
 
@@ -417,7 +417,7 @@ The raw monthly transaction files and any personal data remain outside public re
 | Testing and validation | 1 day |
 | Total | 3 working days |
 
-Original proposed target: 5 January 2027. Client rejected this date. Revised proposed readiness: 8 January 2027, conditional on approval and required inputs by 5 January and three working days on 6–8 January. Exact release date remains unconfirmed.
+Approved delivery: 14 January 2027, before the client release on 15 January 2027. Plan three working days on 12–14 January, including testing, with required inputs available by 11 January.
 
 Assumptions:
 - Client confirms the moisture deduction formula.
@@ -454,5 +454,14 @@ profitability, cost-category or forecasting work.
 ### Decision 2: Moisture and delivery
 
 - Client accepted 14% standard moisture and three working days including testing.
-- Scope approval remains pending. The revised 8 January 2027 target requires client confirmation and availability of inputs.
+- Above 14%, net quantity = gross quantity × (100 − measured moisture %) / 86. At or below 14%, net quantity equals gross quantity. Deduction = gross minus net quantity. Lot value = net quintals × verified Pusa 1121 price per quintal.
+- Ankit approved the change request in writing. Delivery is 14 January 2027 ahead of the 15 January release.
 
+
+### Decision 3: January change approval
+
+- Ankit Bansal approved the daily farmer sheet with Khanna Pusa 1121 price, verified MSP and farmer lot value after the 14% moisture rule.
+- Effort is three working days including testing. Delivery is 14 January 2027 for the 15 January release.
+- Only show a verified exact Khanna Pusa 1121 Agmarknet price. On days with no verified reported price, show "Price not reported" and leave the price-based lot value unavailable.
+- MSP requires the official notification and metadata in section 6.5.
+- Deferred items remain full twelve-month ingestion, historical Khanna price integration and comparison, full MSP comparison and analysis, profitability and net-realisation calculations, cost-category mapping and detailed expense analysis, and broader historical dashboard and report release.
