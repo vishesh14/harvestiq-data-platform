@@ -492,3 +492,6 @@ profitability, cost-category or forecasting work.
 
 
 - Week 3 audit result: 135 rows in the supplied daily snapshot, zero matching Khanna or Samrala rows, and 730 absent calendar-date/market combinations across the BRD period. The machine-readable list is data/processed/public_market_missing_days.csv. Market-open status is unknown. Source SHA-256 checksums match before and after the read/filter audit; source files were not edited.
+
+
+- Source retrieval follow-up: CEDA returned no rows for the queried Khanna/Ludhiana requests in the BRD period. The e-NAM dashboard state list did not load and its state-list request returned a server error. Do not treat either outcome as a confirmed market closure. Full-period market-data acquisition remains blocked; continue to keep gaps unfilled.
