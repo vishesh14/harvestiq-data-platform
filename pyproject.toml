@@ -12,6 +12,7 @@ dependencies = [
   "polars",
   "pandera[polars]",
   "pyarrow",
+  "numpy",
 ]
 
 [project.optional-dependencies]
