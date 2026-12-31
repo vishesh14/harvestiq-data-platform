@@ -479,6 +479,9 @@ profitability, cost-category or forecasting work.
 
 ### Decision 4: Public market data gaps (Week 3)
 
+- Status: Complete for the public files received. The source note and gap list are recorded, source checksums are unchanged, and no estimates or substitutions were made.
+- Separate dependency: market-level daily records for Khanna and Samrala over the BRD period are not present in the files received.
+
 - Client direction: use the public market data available, do not fill gaps with estimates, and record missing market days.
 - Required markets: Khanna and Samrala. Required period: 1 December 2025 through 30 November 2026.
 - The supplied market-wise price and arrival report has columns for 17, 18 and 19 December 2026 but no market field. Those observations cannot be assigned to Khanna or Samrala.
