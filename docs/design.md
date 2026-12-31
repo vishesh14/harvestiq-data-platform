@@ -495,3 +495,17 @@ profitability, cost-category or forecasting work.
 
 
 - Source retrieval follow-up: CEDA returned no rows for the queried Khanna/Ludhiana requests in the BRD period. The e-NAM dashboard state list did not load and its state-list request returned a server error. Do not treat either outcome as a confirmed market closure. Full-period market-data acquisition remains blocked; continue to keep gaps unfilled.
+### Decision 5: Transaction Amount and Rate Clarification
+
+Date: 31 December 2026
+Source: Client clarification from Ankit Bansal
+
+- The original transaction amount will be retained.
+- Differences between recorded and calculated amounts
+  will be flagged for review.
+- Additional charges or deductions remain unconfirmed.
+- Rates are quoted per quintal.
+- Quantities recorded in bags will be converted into
+  quintals using the respective crop weight before
+  calculating the amount.
+- One wheat bag is equivalent to 50 kg (0.5 quintal).

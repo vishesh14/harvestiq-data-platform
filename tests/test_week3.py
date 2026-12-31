@@ -139,11 +139,11 @@ def test_only_verified_exact_modal_is_eligible(db):
         c.execute("""insert into week3_input.daily_quotes values
           ('2026-03-31','KHANNA','paddy','PUSA 1121',2600,'https://example.invalid/a',true),
           ('2026-03-30','KHANNA','paddy','PUSA 1121',2500,'https://example.invalid/b',false)""")
-    assert build(db)["gaps_available"] == 1
+    assert build(db)["gaps_available"] == 2
     with duckdb.connect(str(db)) as c:
         assert c.execute(
             "select price_gap from week3.transaction_measures order by source_row"
-        ).fetchall() == [(-100,), (None,), (None,), (None,), (None,)]
+        ).fetchall() == [(-100,), (None,), (None,), (None,), (-100,)]
 
 
 def test_effective_msp_and_rollback_on_overlap(db):

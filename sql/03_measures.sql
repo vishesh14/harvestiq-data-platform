@@ -20,7 +20,7 @@ WITH matched AS (
 ), checked AS (
     SELECT *,
         CASE WHEN reference_rate IS NULL THEN 'no_verified_match'
-             WHEN unit NOT IN ('qtl','quintal','quintals') OR unit IS NULL THEN 'confirm_rate_unit'
+            WHEN qty_qtl IS NULL OR qty_qtl <= 0 THEN 'invalid_quantity'
              WHEN rate IS NULL OR rate <= 0 THEN 'invalid_rate'
              ELSE 'matched' END AS comparison_status
     FROM matched
