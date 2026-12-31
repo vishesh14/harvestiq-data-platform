@@ -1,5 +1,7 @@
 # Market data source note
 
+Task status: complete for the supplied files. The note and gap audit are recorded. Market-level records for the full BRD period remain unavailable in the supplied files.
+
 ## source
 
 - Primary source specified by the project: Government of India AGMARKNET, available through the [AGMARKNET portal](https://agmarknet.gov.in/) and its public data distribution.
