@@ -12,6 +12,8 @@ Task status: complete for the supplied files. The note and gap audit are recorde
 - Daily snapshot SHA-256 before audit: 14b84faf98a4c50214835f371cd42cfc95b0b2011b149e2e68bcd548fd4b1176.
 - Daily snapshot SHA-256 after audit: 14b84faf98a4c50214835f371cd42cfc95b0b2011b149e2e68bcd548fd4b1176.
 - Both checksum pairs match. The audit read and filtered data in memory. It made no hand edits to either public source file.
+- Additional source-access check: the CEDA public API returned no rows for the queried Khanna/Ludhiana commodity-period requests in the BRD window. The official e-NAM dashboard's state filter did not populate and its state-list request returned a server error. These failures are recorded as source retrieval issues, not as proof of market closures.
+
 
 ## download date
 
@@ -32,3 +34,5 @@ Task status: complete for the supplied files. The note and gap audit are recorde
 - Status means no observation for that market and date appears in the supplied public files. Market-open status is unknown because the files do not provide a trading calendar.
 - No values were estimated, carried forward, or substituted. The supplied files do not contain market-level daily records for the required period.
 - Market-level source files are still needed to distinguish closed days from days with unreported data and to complete the full market-data acquisition task.
+- Completion status: the source-note and gap-audit work is complete for files received. The full Week 3 market-data download remains blocked because current market-level data for the required range could not be retrieved from the checked public endpoints.
+
