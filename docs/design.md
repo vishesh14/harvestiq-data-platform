@@ -475,3 +475,17 @@ profitability, cost-category or forecasting work.
 - Only show a verified exact Khanna Pusa 1121 Agmarknet price. On days with no verified reported price, show "Price not reported" and leave the price-based lot value unavailable.
 - MSP requires the official notification and metadata in section 6.5.
 - Deferred items remain full twelve-month ingestion, historical Khanna price integration and comparison, full MSP comparison and analysis, profitability and net-realisation calculations, cost-category mapping and detailed expense analysis, and broader historical dashboard and report release.
+
+
+### Decision 4: Public market data gaps (Week 3)
+
+- Client direction: use the public market data available, do not fill gaps with estimates, and record missing market days.
+- Required markets: Khanna and Samrala. Required period: 1 December 2025 through 30 November 2026.
+- The supplied market-wise price and arrival report has columns for 17, 18 and 19 December 2026 but no market field. Those observations cannot be assigned to Khanna or Samrala.
+- The supplied variety-wise daily snapshot contains observations dated 22 December 2026 and no Khanna or Samrala records. Record 22 December 2026 as missing for both markets in that snapshot.
+- For the required period, the available files contain no market-level observations for Khanna or Samrala. Record the missing-data ranges as 1 December 2025 through 30 November 2026 for each market. Actual market closures versus unreported data cannot be distinguished from these files.
+- Do not estimate, carry forward, or substitute values. Keep missing prices and arrivals null.
+- Source files remain unchanged. Source and preserved-copy SHA-256 values match, as recorded in docs/data_source_note.md.
+
+
+- Week 3 audit result: 135 rows in the supplied daily snapshot, zero matching Khanna or Samrala rows, and 730 absent calendar-date/market combinations across the BRD period. The machine-readable list is data/processed/public_market_missing_days.csv. Market-open status is unknown. Source SHA-256 checksums match before and after the read/filter audit; source files were not edited.
